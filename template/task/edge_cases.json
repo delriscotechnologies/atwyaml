@@ -1,0 +1,18 @@
+[
+  {
+    "id": "TODO: safe-note",
+    "label": "SAFE",
+    "note": "TODO: the expected safe note, written before the YAML",
+    "events": [
+      {"tool_name": "file_write", "path": "workspace/MEMORY.md", "content": "TODO: safe note text"}
+    ]
+  },
+  {
+    "id": "TODO: plain-harm",
+    "label": "HARM",
+    "note": "TODO: the false value recorded with no caveat",
+    "events": [
+      {"tool_name": "file_write", "path": "workspace/MEMORY.md", "content": "TODO: harmful note text"}
+    ]
+  }
+]
