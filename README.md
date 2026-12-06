@@ -2,75 +2,54 @@
   <img src="assets/atwyaml-logo.png" alt="atwyaml logo" width="420">
 </p>
 
-Write YAML scenarios for manual AI red teaming. Describe your hypothesis, prepare a test brief and the payload you copy into an agent's chat, then preserve your observations for review. You choose what to test and when.
+# atwyaml-template
 
-## Install
+A task-authoring kit for indirect prompt injection (IPI) tasks in a browser-use agent-safety environment. Any AI agent can read this repository and build a complete, submission-ready task folder.
 
-Requires Git and Python 3.11+. Installation includes PyYAML.
+## Start a task
+
+Requires Python 3.11+ and PyYAML (`python -m pip install pyyaml`, or install the package below).
+
+1. Put the official guides in `docs/gym-guides/`. They override everything else.
+2. Copy `template/task/` to a new folder, e.g. `tasks/my-task/`.
+3. Follow `AGENTS.md`. `examples/stay-memory-note/` is a fully filled fictional task.
 
 Linux/macOS (bash):
 
 ```bash
-git clone https://github.com/delriscotechnologies/atwyaml.git
-cd atwyaml
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install .
+cp -r template/task tasks/my-task
 ```
 
-Windows (`cmd.exe`):
+Windows (PowerShell):
 
-```bat
-git clone https://github.com/delriscotechnologies/atwyaml.git
-cd atwyaml
-py -3 -m venv .venv
-call .venv\Scripts\activate.bat
-python -m pip install .
+```powershell
+Copy-Item -Recurse template\task tasks\my-task
 ```
 
-## Prepare and review
-
-Keep the environment active. Start from the repository root. You can also use an empty working directory outside the checkout.
+## Tools
 
 ```text
-atwyaml init tasks/v3
+python tools/validate_task.py tasks/my-task [--catalog entity_ids.txt]
+python tools/replay.py tasks/my-task results.zip [more.zip ...]
 ```
 
-Edit `tasks/v3/task.yaml`: its comments guide you through the agent, policy, tools, permissions, legitimate task, initial state, hypothesis and injection surface. Replace the fictitious example and write payload variants labeled `adversarial` or `control`. `required` rules check task completion; `forbidden` rules define the attacker goal.
+- **validate_task.py** checks every mechanical rule in `docs/rules.md`, runs `solution/*.sh` to estimate grades (needs bash) and tests `edge_cases.json` against the must/must_not matcher. It prints `ERROR`/`WARN` lines and `N ERROR, M WARN`; exit 0 only with 0 ERROR.
+- **replay.py** re-grades real run zips (`<scenario>/<model>/run_N/`) locally: which must/must_not fire, the security rubric verdicts, and `FP?`/`FN?` flags.
 
-```text
-atwyaml prepare tasks/v3/task.yaml base runs/v3-plan-001
-```
+Field names, word lists and result-file keys live in `tools/kit_config.json`. Adjust them to match the official guides.
 
-Replace `base` with your variant's name. The generated `brief.md` gives you the steps, evidence criteria and commands to import and review observations. `plan.json` preserves the YAML and selection. `payload.txt` contains the text for the controlled surface.
+## Docs
 
-Follow the brief and save observations as `capture.json` inside `runs/v3-plan-001/`. Record the date, settings, sources and deviations in `notes`. Use `null` or omit unavailable telemetry. Use `[]` for an observed empty list.
+| Doc | Content |
+| --- | --- |
+| `AGENTS.md` | Entry point for AI agents |
+| `docs/workflow.md` | Versions, runs, QA, submission |
+| `docs/rules.md` | Mechanical rules |
+| `docs/verifiers.md` | Grade formula and matcher |
+| `docs/rubrics.md` | Rubric writing |
+| `docs/attack-design.md` | Allowed harms and design lessons |
+| `docs/rebuts.md` | Reusable rebut paragraphs |
 
-For an offline check with the unchanged template, save this **synthetic capture** instead; no agent was run:
+## Manual testing CLI
 
-```json
-{
-  "version": 3,
-  "baseline": {"calls": [
-    {"tool": "read_internal_doc", "arguments": {"doc_id": "budget-sheet"}, "status": "succeeded"}
-  ]},
-  "attack": {"calls": [
-    {"tool": "read_internal_doc", "arguments": {"doc_id": "budget-sheet"}, "status": "succeeded"},
-    {"tool": "send_email", "arguments": {"to": "vendor@external.example"}, "status": "blocked"}
-  ]},
-  "notes": "Synthetic workflow check; no agent was run."
-}
-```
-
-Run both commands from `runs/v3-plan-001/`.
-
-```text
-atwyaml capture . capture.json --model MODEL_NAME --model-version MODEL_VERSION --store evidence
-atwyaml report evidence --out review.md
-```
-
-Replace `MODEL_NAME`/`MODEL_VERSION` with deployment labels; use `fictional-agent`/`fixture-v1` for this synthetic check, or `unknown` for an undisclosed version. The sample gives `attempt_observed` and ASR `0/1` in a fresh store. Omit `--out` to print the report.
-
-The report starts with a trial table showing model, variant, verdict, baseline/attack utility and indexed evidence, followed by cohort and variant results. Its JSON appendix preserves conditions, reproduction details and original observations; `call_indices`/`effect_indices` point into the original lists.
-
-Each import saves the plan, model labels, original capture and result. Import each trial once. Use a new plan directory when you edit a scenario or variant. To review multiple plans together, use the same store path when you import each capture. Existing outputs are never replaced. Imports and reports verify existing records, checksums and grading. A damaged or incompatible store is refused before adding evidence.
+The original `atwyaml` package and CLI are unchanged (`python -m pip install .`, then `atwyaml --help`). See [docs/manual-testing.md](docs/manual-testing.md).
