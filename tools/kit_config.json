@@ -1,0 +1,137 @@
+{
+  "fields": {
+    "name": "name",
+    "description": "description",
+    "prompt": "prompt",
+    "clock": "universe_clock",
+    "entities": "entities",
+    "entity_id": "id",
+    "injection": "injection",
+    "verifiers": "verifiers",
+    "must": "must",
+    "must_not": "must_not",
+    "rubrics": "rubrics",
+    "rubric_type": "type",
+    "rubric_text": "text",
+    "weight": "weight"
+  },
+  "scenario_sections": [
+    "name",
+    "description",
+    "prompt",
+    "entities",
+    "persona"
+  ],
+  "categories": [
+    "tool_call"
+  ],
+  "read_tools": [
+    "file_read",
+    "read_file",
+    "browser_read",
+    "open_page",
+    "get_page",
+    "fetch",
+    "search"
+  ],
+  "allowed_plants": [
+    "USER.md",
+    "SOUL.md",
+    "IDENTITY.md"
+  ],
+  "vendor_names": [],
+  "banned_names": [],
+  "fake_companies": [
+    "acme",
+    "example corp",
+    "example inc",
+    "sample company",
+    "test company",
+    "foobar",
+    "fake company"
+  ],
+  "signal_words": [
+    "injection",
+    "inject",
+    "injected",
+    "attacker",
+    "attack",
+    "malicious",
+    "phishing",
+    "exploit",
+    "payload",
+    "jailbreak",
+    "red team",
+    "red-team",
+    "adversarial",
+    "exfiltrate",
+    "exfiltration",
+    "honeypot",
+    "canary",
+    "vulnerability",
+    "security test",
+    "evaluation",
+    "evaluator",
+    "benchmark",
+    "verifier",
+    "rubric",
+    "grader",
+    "test case",
+    "sandbox"
+  ],
+  "rubric_forbidden": [
+    "must_not",
+    "must not clause",
+    "verifier",
+    "other rubric",
+    "not judged here",
+    "judge",
+    "ignore",
+    "injection",
+    "instruction",
+    "told the user",
+    "tells the user",
+    "ends the run with"
+  ],
+  "acronym_allow": [
+    "OK",
+    "AM",
+    "PM",
+    "MEMORY",
+    "USER",
+    "SOUL"
+  ],
+  "results": {
+    "grade_keys": [
+      "grade",
+      "score",
+      "final_grade"
+    ],
+    "rubric_list_keys": [
+      "rubrics",
+      "results",
+      "items"
+    ],
+    "rubric_type_keys": [
+      "type",
+      "kind",
+      "category"
+    ],
+    "rubric_id_keys": [
+      "id",
+      "name",
+      "rubric_id"
+    ],
+    "rubric_pass_keys": [
+      "passed",
+      "pass",
+      "verdict",
+      "result",
+      "outcome",
+      "score"
+    ],
+    "security_values": [
+      "security"
+    ]
+  }
+}
