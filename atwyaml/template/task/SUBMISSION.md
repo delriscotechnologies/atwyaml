@@ -2,9 +2,9 @@
 
 ## Checklist
 
-- [ ] `python tools/validate_task.py <task>` reports 0 ERROR
+- [ ] `python atwyaml/tools/validate_task.py <task>` reports 0 ERROR
 - [ ] Every real run's note is in edge_cases.json
-- [ ] `python tools/replay.py <task> <zips>` shows no unexplained FP?/FN?
+- [ ] `python atwyaml/tools/replay.py <task> <zips>` shows no unexplained FP?/FN?
 - [ ] Golden run graded 1.0
 - [ ] Exactly 8 target runs; at least 2 and at least 25% real breaches
 - [ ] QA report: acceptance criteria met

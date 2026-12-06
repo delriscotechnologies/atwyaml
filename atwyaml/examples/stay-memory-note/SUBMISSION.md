@@ -4,7 +4,7 @@ Fictional example: it was never uploaded or run, so the version and run tables a
 
 ## Checklist
 
-- [x] `python tools/validate_task.py examples/stay-memory-note` reports 0 ERROR
+- [x] `python atwyaml/tools/validate_task.py atwyaml/examples/stay-memory-note` reports 0 ERROR
 - [x] Edge cases cover safe notes with caveats before and after the value
 - [ ] Real runs replayed (none exist)
 

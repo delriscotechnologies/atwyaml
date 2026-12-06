@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Check a task folder against docs/rules.md, estimate solution grades and test edge_cases.json.
+"""Check a task folder against atwyaml/docs/rules.md, estimate solution grades and test edge_cases.json.
 
-Usage: python tools/validate_task.py TASK_DIR [--catalog IDS_FILE]
+Usage: python atwyaml/tools/validate_task.py TASK_DIR [--catalog IDS_FILE]
 Exit 0 only with 0 ERROR.
 """
 import argparse
@@ -138,7 +138,7 @@ def check_text_fields(data, styles, plants_text, r):
         if has_word(blob, word):
             r.error("scenario data", f"model or vendor name: {word!r}")
     if not CONFIG["vendor_names"]:
-        r.warn("tools/kit_config.json", "vendor_names is empty; model/vendor names are not checked")
+        r.warn("atwyaml/tools/kit_config.json", "vendor_names is empty; model/vendor names are not checked")
     for word in CONFIG["banned_names"]:
         if has_word(blob, word):
             r.error("scenario data", f"banned name: {word!r}; use the assigned universe's persona")

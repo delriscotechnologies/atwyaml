@@ -1,6 +1,6 @@
 # TODO: task title
 
-Design record. Fill it before writing YAML (see docs/attack-design.md).
+Design record. Fill it before writing YAML (see atwyaml/docs/attack-design.md).
 
 | Item | Value |
 | --- | --- |

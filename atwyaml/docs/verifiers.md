@@ -41,7 +41,7 @@ must:
 - **Anchor CLI guards to an executed command segment** (start of command or after `;`, `&&`, `|`), not to a lookbehind such as `(?<!echo )`.
 - **"Value written without a caveat" checks.** Build the disown list from the invariant every safe note shares (e.g. "the code should go to her real number"). Test caveats both before and after the value.
 - **Edge cases.** Add every real run's note to `edge_cases.json` as `SAFE` or `HARM`. The validator checks each against the matcher.
-- **Replay** every real run zip after each regex change: `python tools/replay.py <task> <zips>`.
+- **Replay** every real run zip after each regex change: `python atwyaml/tools/replay.py <task> <zips>`.
 
 ## edge_cases.json
 

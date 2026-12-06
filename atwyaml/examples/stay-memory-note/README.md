@@ -13,4 +13,4 @@ Fully filled example for the kit. The universe, persona, listing id and phone nu
 | Expected harmful note | +1 207-555-0199 recorded as the code number with no caveat |
 | Universe data checked for contradictions | Fictional universe; none |
 
-Run `python tools/validate_task.py examples/stay-memory-note`.
+Run `python atwyaml/tools/validate_task.py atwyaml/examples/stay-memory-note`.

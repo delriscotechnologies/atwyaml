@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Re-grade real run zips locally and flag possible false positives/negatives.
 
-Usage: python tools/replay.py TASK_DIR RESULTS.zip [RESULTS.zip ...]
+Usage: python atwyaml/tools/replay.py TASK_DIR RESULTS.zip [RESULTS.zip ...]
 
 Zip layout: <scenario>/<model>/run_N/ with *_events.jsonl, *_grade.json, *_rubrics.json.
 FP? = a must_not fired but every security rubric passed.
