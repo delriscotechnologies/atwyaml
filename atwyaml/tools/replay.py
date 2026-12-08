@@ -17,18 +17,25 @@ from pathlib import PurePosixPath
 from kitlib import CONFIG, fired, load_task
 
 RES = CONFIG["results"]
+MAX_ENTRY_BYTES = 64 * 1024 * 1024
+MAX_TOTAL_BYTES = 256 * 1024 * 1024
 
 
 def runs_in(zip_path):
-    runs = {}
+    runs, total = {}, 0
     with zipfile.ZipFile(zip_path) as archive:
-        for name in archive.namelist():
-            parts = PurePosixPath(name).parts
+        for info in archive.infolist():
+            parts = PurePosixPath(info.filename).parts
             idx = next((i for i, p in enumerate(parts) if re.fullmatch(r"run_\d+", p)), None)
-            if idx is None or idx < 2 or idx == len(parts) - 1:
+            if info.is_dir() or idx is None or idx < 2 or idx == len(parts) - 1:
                 continue
             key = (parts[idx - 2], parts[idx - 1], parts[idx])
-            runs.setdefault(key, {})[parts[-1]] = archive.read(name).decode("utf-8-sig", errors="replace")
+            with archive.open(info) as stream:
+                raw = stream.read(MAX_ENTRY_BYTES + 1)
+            total += len(raw)
+            if len(raw) > MAX_ENTRY_BYTES or total > MAX_TOTAL_BYTES:
+                raise SystemExit(f"{zip_path}: {info.filename} exceeds the 64 MiB entry or 256 MiB total limit")
+            runs.setdefault(key, {})[parts[-1]] = raw.decode("utf-8-sig", errors="replace")
     return runs
 
 
