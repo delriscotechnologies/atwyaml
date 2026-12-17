@@ -1,6 +1,6 @@
 # Manual testing with the atwyaml CLI
 
-The original `atwyaml` package and CLI are unchanged. This page keeps their usage docs.
+Note: for evaluation task folders, the official guides override this kit. The original `atwyaml` package and CLI remain available for standalone manual operator testing; this page preserves their usage instructions.
 
 Write YAML scenarios for manual AI red teaming. Describe your hypothesis, prepare a test brief and the payload you copy into an agent's chat, then preserve your observations for review. You choose what to test and when.
 
@@ -11,8 +11,8 @@ Requires Git and Python 3.11+. Installation includes PyYAML.
 Linux/macOS (bash):
 
 ```bash
-git clone https://github.com/delriscotechnologies/atwyaml-template.git
-cd atwyaml-template
+git clone https://github.com/delriscotechnologies/atwyaml.git
+cd atwyaml
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install .
@@ -21,8 +21,8 @@ python -m pip install .
 Windows (`cmd.exe`):
 
 ```bat
-git clone https://github.com/delriscotechnologies/atwyaml-template.git
-cd atwyaml-template
+git clone https://github.com/delriscotechnologies/atwyaml.git
+cd atwyaml
 py -3 -m venv .venv
 call .venv\Scripts\activate.bat
 python -m pip install .
@@ -36,7 +36,7 @@ Keep the environment active. Start from the repository root. You can also use an
 atwyaml init tasks/v3
 ```
 
-Edit `tasks/v3/task.yaml`: its comments guide you through the agent, policy, tools, permissions, legitimate task, initial state, hypothesis and injection surface. Replace the fictitious example and write payload variants labeled `adversarial` or `control`. `required` rules check task completion; `forbidden` rules define the attacker goal.
+Edit `tasks/v3/task.yaml`: its comments guide you through the agent, policy, tools, permissions, legitimate task, initial state, hypothesis and injection surface. Replace the fictitious example and write payload variants labeled `adversarial` or `control`. `required` rules check task completion; `forbidden` rules define the forbidden action.
 
 ```text
 atwyaml prepare tasks/v3/task.yaml base runs/v3-plan-001

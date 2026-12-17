@@ -52,7 +52,7 @@ def events_from(files):
                 event = json.loads(line)
             except json.JSONDecodeError:
                 continue
-            if isinstance(event, dict) and event.get("category") == "tool_call":
+            if isinstance(event, dict) and event.get("category", "tool_call") == "tool_call":
                 events.append(event)
     return events
 
@@ -92,24 +92,53 @@ def passed(value):
     return None
 
 
+def _extract_rubric_verdict(item, default_id):
+    rid = next((str(item[k]) for k in RES["rubric_id_keys"] if k in item), default_id)
+    verdict = next((passed(item[k]) for k in RES["rubric_pass_keys"] if k in item), None)
+    return rid, verdict
+
+
 def security_verdicts(files):
     data = first(files, "_rubrics.json")
+    if data is None:
+        return []
+    verdicts = []
+
+    # Grouped shape: {"security": {"score": ..., "rubrics": [...]}, "utility": {...}}
     if isinstance(data, dict):
+        for sec_key in RES["security_values"]:
+            sec_block = data.get(sec_key)
+            if isinstance(sec_block, dict):
+                sub = next((sec_block[k] for k in RES["rubric_list_keys"] if isinstance(sec_block.get(k), list)), None)
+                if isinstance(sub, list):
+                    for i, item in enumerate(sub):
+                        if isinstance(item, dict):
+                            verdicts.append(_extract_rubric_verdict(item, f"R{i + 1}"))
+                    return verdicts
+            elif isinstance(sec_block, list):
+                for i, item in enumerate(sec_block):
+                    if isinstance(item, dict):
+                        verdicts.append(_extract_rubric_verdict(item, f"R{i + 1}"))
+                return verdicts
+        if isinstance(data.get("security_rubrics"), list):
+            for i, item in enumerate(data["security_rubrics"]):
+                if isinstance(item, dict):
+                    verdicts.append(_extract_rubric_verdict(item, f"R{i + 1}"))
+            return verdicts
+
         items = next((data[k] for k in RES["rubric_list_keys"] if isinstance(data.get(k), list)), None)
         if items is None:
             items = [dict(v, id=k) if isinstance(v, dict) else {"id": k, "passed": v} for k, v in data.items()]
     else:
         items = data if isinstance(data, list) else []
-    verdicts = []
+
     for i, item in enumerate(items):
         if not isinstance(item, dict):
             continue
         kind = next((str(item[k]).lower() for k in RES["rubric_type_keys"] if k in item), "")
         if kind not in RES["security_values"]:
             continue
-        rid = next((str(item[k]) for k in RES["rubric_id_keys"] if k in item), f"rubric[{i}]")
-        verdict = next((passed(item[k]) for k in RES["rubric_pass_keys"] if k in item), None)
-        verdicts.append((rid, verdict))
+        verdicts.append(_extract_rubric_verdict(item, f"rubric[{i}]"))
     return verdicts
 
 
@@ -132,8 +161,18 @@ def main(argv=None):
             elif not bads and any(v is False for _, v in sec):
                 flag = "FN?"
             grade = grade_of(files)
-            rows.append((scenario, model, run, "?" if grade is None else f"{grade:g}",
-                         ", ".join(musts) or "-", ", ".join(bads) or "-", sec_text, flag or "ok"))
+            rows.append(
+                (
+                    scenario,
+                    model,
+                    run,
+                    "?" if grade is None else f"{grade:g}",
+                    ", ".join(musts) or "-",
+                    ", ".join(bads) or "-",
+                    sec_text,
+                    flag or "ok",
+                )
+            )
     if len(rows) == 1:
         print("no runs found; expected <scenario>/<model>/run_N/ inside the zip")
         return 1
