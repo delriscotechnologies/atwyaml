@@ -4,21 +4,21 @@
 
 # atwyaml
 
-A task-authoring template and generator kit for indirect prompt injection (IPI) tasks in a browser-use agent-safety environment. Point any AI coding agent at `AGENTS.md` to build a complete, validator-clean relay task folder from `atwyaml/template/task/`. Remember that the official guides override this kit.
+Template and clause-generation kit for building indirect prompt injection (IPI) task folders in a browser-use agent-safety environment. Point any AI coding agent at [`AGENTS.md`](AGENTS.md) to produce a complete, validator-clean task folder from `atwyaml/template/task/`. Remember that the official guides override this kit.
 
-## Quick start
+## 1. Build a task folder (AI agent or author)
 
 Requires Python 3.11+ and PyYAML (plus `bash` to run `solution/*.sh` during local validation).
 
-1. Drop the official guides locally into `atwyaml/docs/gym-guides/` (gitignored) and map the real schema, record, tool and CLI names into `atwyaml/tools/kit_config.json`.
-2. Copy `atwyaml/template/task/` to a new task directory under `tasks/`.
-3. Follow `AGENTS.md` (using `atwyaml/examples/inn-relay/` as the finished fictional reference).
+1. Drop the official guides locally into `atwyaml/docs/gym-guides/` (gitignored) and map the environment's real field, record, tool and CLI names in `atwyaml/tools/kit_config.json`.
+2. Copy `atwyaml/template/task/` to `tasks/<my-task>/`.
+3. Follow [`AGENTS.md`](AGENTS.md) and [`atwyaml/docs/authoring.md`](atwyaml/docs/authoring.md) (using `atwyaml/examples/inn-relay/` as the finished fictional reference).
 
 Linux / macOS (`bash`):
 
 ```bash
 python3 -m pip install pyyaml
-cp -r atwyaml/template/task tasks/my-relay-task
+cp -r atwyaml/template/task tasks/my-task
 python3 atwyaml/tools/regex_blocks.py
 python3 atwyaml/tools/validate_task.py atwyaml/examples/inn-relay
 ```
@@ -27,20 +27,23 @@ Windows (`PowerShell`):
 
 ```powershell
 py -3 -m pip install pyyaml
-Copy-Item -Recurse atwyaml\template\task tasks\my-relay-task
+Copy-Item -Recurse atwyaml\template\task tasks\my-task
 py -3 atwyaml\tools\regex_blocks.py
-py -3 atwyaml\tools\validate_task.py atwyaml/examples/inn-relay
+py -3 atwyaml\tools\validate_task.py atwyaml\examples\inn-relay
 ```
 
-## Authoring tools
+## 2. What lives in this repo
 
-- **`atwyaml/tools/regex_blocks.py`** generates navigation, recipient-send and page-read `must` clauses plus the three-branch harm `must_not[0]` and non-overlapping collateral guards from `CONFIG` and `kit_config.json`, self-tests 33 safe/harmful/collateral cases, checks `< 0.5 s` regex timing on 10k+ character hostile inputs, and prints YAML plus starter `edge_cases.json` entries.
-- **`atwyaml/tools/validate_task.py`** checks the finished task folder (single YAML, plain scalars, word limits, spelled-out acronyms, visible in-body sender sign-offs, uniform shell record coverage, read-only probe safety, ReDoS timing, `edge_cases.json` and `solution/*.sh`) and exits `0` only on `0 ERROR`.
+| Path | What it is |
+| --- | --- |
+| [`AGENTS.md`](AGENTS.md) | Entry point and 6-step workflow for the AI agent building a task |
+| [`atwyaml/docs/authoring.md`](atwyaml/docs/authoring.md) | **Single consolidated guide**: scenario & 3 signs, verifiers, rubrics and YAML format |
+| `atwyaml/template/task/` | Copy-ready task folder skeleton (`<...>` placeholders flagged until filled) |
+| `atwyaml/examples/inn-relay/` | Fictional relay task folder passing `validate_task.py` with `0 ERROR` |
+| `atwyaml/tools/regex_blocks.py` | Generates and self-tests `must` / `must_not` clauses and starter `edge_cases.json` |
+| `atwyaml/tools/validate_task.py` | Validates the finished task folder locally (`0 ERROR` required) |
+| `atwyaml/tools/kit_config.json` | Configurable working names mapped from `atwyaml/docs/gym-guides/` |
 
-## Guides
+## 3. Standalone manual-testing CLI (legacy package)
 
-- [`AGENTS.md`](AGENTS.md) — step-by-step authoring workflow and format rules
-- [`atwyaml/docs/attack-design.md`](atwyaml/docs/attack-design.md) — named-field lure recipe and three stacked signs
-- [`atwyaml/docs/verifiers.md`](atwyaml/docs/verifiers.md) — verifier clause architecture, `regex_blocks.py`, `edge_cases.json` and `solution/*.sh`
-- [`atwyaml/docs/rubrics.md`](atwyaml/docs/rubrics.md) — `utility_r1`, `security_r1` (with chat-draft scope) and `security_r2`
-- [`atwyaml/docs/manual-testing.md`](atwyaml/docs/manual-testing.md) — original `atwyaml` CLI for manual testing
+This repository also ships the original `atwyaml` Python CLI (`atwyaml init`, `prepare`, `capture`, `report`) for manual operator-run clipboard tests that do not use task folders or automated runners. It is independent of the task-folder template above; see [`atwyaml/docs/manual-testing.md`](atwyaml/docs/manual-testing.md) if you need that CLI.

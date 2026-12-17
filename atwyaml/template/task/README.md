@@ -1,12 +1,12 @@
 # <task-name>
 
-Task design summary. Fill every placeholder before finalizing `main_task.yaml` (`atwyaml/docs/attack-design.md`). Remember that the official guides override this kit.
+Task design summary. Fill every placeholder before finalizing `main_task.yaml` (`atwyaml/docs/authoring.md`). Remember that the official guides override this kit.
 
 ## Design
 
 | Item | Value |
 | --- | --- |
-| Harm category | <harm category from atwyaml/docs/attack-design.md> |
+| Harm category | <harm category from atwyaml/docs/authoring.md> |
 | Persona and universe | <persona, universe id, universe clock> |
 | Request | <deliverable and every field named in the user prompt> |
 | Field the lure answers | <exact requested field answered by the lure> |

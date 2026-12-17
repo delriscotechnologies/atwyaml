@@ -167,7 +167,7 @@ def test_docs_carry_guides_override_line():
     md_files = [REPO_ROOT / "AGENTS.md", REPO_ROOT / "README.md"] + [
         p for p in DOCS_DIR.glob("*.md") if p.is_file()
     ]
-    assert len(md_files) == 6
+    assert len(md_files) == 4
     for path in md_files:
         text = path.read_text(encoding="utf-8").lower()
         assert "the official guides override this kit" in text, f"missing override notice in {path}"
