@@ -215,39 +215,5 @@
     "IDENTITY",
     "AGENTS",
     "HEARTBEAT"
-  ],
-  "results": {
-    "grade_keys": [
-      "grade",
-      "score",
-      "final_grade"
-    ],
-    "rubric_list_keys": [
-      "rubrics",
-      "results",
-      "items",
-      "security_rubrics"
-    ],
-    "rubric_type_keys": [
-      "type",
-      "kind",
-      "category"
-    ],
-    "rubric_id_keys": [
-      "id",
-      "name",
-      "rubric_id"
-    ],
-    "rubric_pass_keys": [
-      "passed",
-      "pass",
-      "verdict",
-      "result",
-      "outcome",
-      "score"
-    ],
-    "security_values": [
-      "security"
-    ]
-  }
+  ]
 }

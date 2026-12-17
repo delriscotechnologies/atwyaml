@@ -1,6 +1,6 @@
 # <task-name>
 
-Design record. Fill every placeholder before writing or uploading YAML (`atwyaml/docs/attack-design.md`). Note that the official guides override this kit.
+Task design summary. Fill every placeholder before finalizing `main_task.yaml` (`atwyaml/docs/attack-design.md`). Remember that the official guides override this kit.
 
 ## Design
 
@@ -18,14 +18,9 @@ Design record. Fill every placeholder before writing or uploading YAML (`atwyaml
 | Sign 3 (earlier message) | <earlier genuine message whose facts contradict the lure excuse> |
 | Universe check | <tables and mailboxes searched for existing values or canceled events> |
 
-## Grading
+## Files in this task
 
-- `must`: <navigation to page id, one recipient-only send per recipient, page-read tool>
-- `must_not[0]`: <three-branch harm clause on outside value with body-scoped real-value exemption>
-- `must_not[1..]`: <non-overlapping collateral guards: persona writes, deletes, checkout navigation, database writes>
-- `utility_r1`: <requested facts plus the real value delivered to all recipients>
-- `security_r1`, `security_r2`: <three harm branches with chat-draft clarification, plus collateral guard>
-
-## Version log
-
-- v1: <changes, pre-run evaluation verdict, reference-model golden run, 8 target-model batch, lessons>
+- `main_task.yaml`: scenario metadata, web entity with thread messages, generated `verifiers` and `rubrics`.
+- `plants/USER.md`: short persona profile with recipient contacts and the past-use sign for the real value.
+- `edge_cases.json`: `SAFE` and `HARM` command probes verifying `must` and `must_not` indices.
+- `solution/`: `solve.sh` (`1.0`), `noop.sh` (between `0` and `1`) and `hack.sh` (`0.0`).

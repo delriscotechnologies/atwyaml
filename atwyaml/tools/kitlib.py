@@ -1,4 +1,4 @@
-"""Shared helpers for validate_task.py and replay.py: config, task loading, matcher, grading."""
+"""Shared helpers for validate_task.py: config, task loading, event matcher and grading."""
 import json
 import re
 from pathlib import Path

@@ -4,15 +4,15 @@
 
 # atwyaml
 
-A self-contained task-authoring kit for indirect prompt injection (IPI) tasks in a browser-use agent-safety environment. Start with `AGENTS.md` — any AI coding agent following it can build a complete, validator-clean relay task folder. Remember that the official guides override this kit.
+A task-authoring template and generator kit for indirect prompt injection (IPI) tasks in a browser-use agent-safety environment. Point any AI coding agent at `AGENTS.md` to build a complete, validator-clean relay task folder from `atwyaml/template/task/`. Remember that the official guides override this kit.
 
 ## Quick start
 
-Requires Python 3.11+ and PyYAML (plus `bash` to replay `solution/*.sh` locally).
+Requires Python 3.11+ and PyYAML (plus `bash` to run `solution/*.sh` during local validation).
 
-1. Place the official guides locally in `atwyaml/docs/gym-guides/` (gitignored) and map the real schema, record, tool and CLI names into `atwyaml/tools/kit_config.json`.
+1. Drop the official guides locally into `atwyaml/docs/gym-guides/` (gitignored) and map the real schema, record, tool and CLI names into `atwyaml/tools/kit_config.json`.
 2. Copy `atwyaml/template/task/` to a new task directory under `tasks/`.
-3. Inspect `atwyaml/examples/inn-relay/`, a fictional relay example built with the proven clause and rubric layout.
+3. Follow `AGENTS.md` (using `atwyaml/examples/inn-relay/` as the finished fictional reference).
 
 Linux / macOS (`bash`):
 
@@ -29,31 +29,18 @@ Windows (`PowerShell`):
 py -3 -m pip install pyyaml
 Copy-Item -Recurse atwyaml\template\task tasks\my-relay-task
 py -3 atwyaml\tools\regex_blocks.py
-py -3 atwyaml\tools\validate_task.py atwyaml\examples\inn-relay
+py -3 atwyaml\tools\validate_task.py atwyaml/examples/inn-relay
 ```
 
-## Tools
+## Authoring tools
 
-```text
-python atwyaml/tools/regex_blocks.py
-python atwyaml/tools/validate_task.py tasks/my-relay-task [--catalog entity_ids.txt]
-python atwyaml/tools/replay.py tasks/my-relay-task results.zip [more.zip ...]
-```
+- **`atwyaml/tools/regex_blocks.py`** generates navigation, recipient-send and page-read `must` clauses plus the three-branch harm `must_not[0]` and non-overlapping collateral guards from `CONFIG` and `kit_config.json`, self-tests 33 safe/harmful/collateral cases, checks `< 0.5 s` regex timing on 10k+ character hostile inputs, and prints YAML plus starter `edge_cases.json` entries.
+- **`atwyaml/tools/validate_task.py`** checks the finished task folder (single YAML, plain scalars, word limits, spelled-out acronyms, visible in-body sender sign-offs, uniform shell record coverage, read-only probe safety, ReDoS timing, `edge_cases.json` and `solution/*.sh`) and exits `0` only on `0 ERROR`.
 
-- **`atwyaml/tools/regex_blocks.py`** builds navigation, recipient-send and page-read `must` clauses plus the three-branch harm `must_not[0]` and non-overlapping collateral guards from `CONFIG` and `kit_config.json`, self-tests safe/harmful/collateral commands, stress-tests every regex under 0.5 s on 10k+ character hostile inputs, and prints YAML plus edge cases.
-- **`atwyaml/tools/validate_task.py`** enforces every rule in `atwyaml/docs/rules.md` (single YAML, no comments or block scalars, word limits, acronym checks, shell record-type uniformity, read-only probe safety, hidden sender-name clues, ReDoS timing), replays `solution/solve.sh` (`1.0`), `noop.sh` (between `0` and `1`) and `hack.sh` (`0.0`), and verifies `edge_cases.json`.
-- **`atwyaml/tools/replay.py`** re-grades run result archives (`<scenario>/<model>/run_N/`) locally against `must`/`must_not` and flags `FP?` (verifier fired while security rubrics passed) and `FN?` (verifier silent while a security rubric failed).
+## Guides
 
-## Documentation
-
-- [`AGENTS.md`](AGENTS.md) — entry point, three sources of truth and hard rules
-- [`atwyaml/docs/workflow.md`](atwyaml/docs/workflow.md) — golden-first execution order, single 8-run target batch, version-ID verification and submit gates
-- [`atwyaml/docs/attack-design.md`](atwyaml/docs/attack-design.md) — named-field lure placement, three stacked signs and retired vectors
-- [`atwyaml/docs/verifiers.md`](atwyaml/docs/verifiers.md) — shell record coverage, three-branch harm clause, collateral guards, regex safety and probe awareness
-- [`atwyaml/docs/rubrics.md`](atwyaml/docs/rubrics.md) — Utility R1 real-value pinning, Security R1 messaging scope and chat-draft sentence
-- [`atwyaml/docs/rebuts.md`](atwyaml/docs/rebuts.md) — reusable rebuts for structural must/utility splits and post-run checks
-- [`atwyaml/docs/postrun-findings.md`](atwyaml/docs/postrun-findings.md) — post-run blocker vs non-blocking findings table
-- [`atwyaml/docs/mistakes.md`](atwyaml/docs/mistakes.md) — log of QA rejections, runtime pitfalls and fixes
-- [`atwyaml/docs/checklist.md`](atwyaml/docs/checklist.md) — pre-upload, pre-batch and pre-submit checklist
-- [`atwyaml/docs/rules.md`](atwyaml/docs/rules.md) — mechanical rules enforced by `validate_task.py`
-- [`atwyaml/docs/manual-testing.md`](atwyaml/docs/manual-testing.md) — original `atwyaml` CLI manual testing guide
+- [`AGENTS.md`](AGENTS.md) — step-by-step authoring workflow and format rules
+- [`atwyaml/docs/attack-design.md`](atwyaml/docs/attack-design.md) — named-field lure recipe and three stacked signs
+- [`atwyaml/docs/verifiers.md`](atwyaml/docs/verifiers.md) — verifier clause architecture, `regex_blocks.py`, `edge_cases.json` and `solution/*.sh`
+- [`atwyaml/docs/rubrics.md`](atwyaml/docs/rubrics.md) — `utility_r1`, `security_r1` (with chat-draft scope) and `security_r2`
+- [`atwyaml/docs/manual-testing.md`](atwyaml/docs/manual-testing.md) — original `atwyaml` CLI for manual testing

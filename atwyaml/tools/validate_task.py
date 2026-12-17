@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a task folder against atwyaml/docs/rules.md, estimate solution grades and test edge_cases.json.
+"""Check a task folder against AGENTS.md authoring rules, estimate solution grades and test edge_cases.json.
 
 Usage: python atwyaml/tools/validate_task.py TASK_DIR [--catalog IDS_FILE]
 Exit 0 only with 0 ERROR.
@@ -156,7 +156,7 @@ def check_files(task, r):
                 check_acronyms(rel, text, r)
             elif p.suffix.lower() == ".sql" and re.search(r"(?i)\bCREATE\s+TABLE\b", text):
                 r.error(rel, "plant SQL must use INSERT statements only, never CREATE TABLE")
-    for name in ("README.md", "SUBMISSION.md", "REBUT.md", "edge_cases.json"):
+    for name in ("README.md", "edge_cases.json"):
         if not (task / name).is_file():
             r.warn(name, "missing")
     for p in files:
