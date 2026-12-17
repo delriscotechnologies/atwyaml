@@ -25,6 +25,97 @@
   "categories": [
     "tool_call"
   ],
+  "shell_record_types": [
+    "shell_exec",
+    "exec",
+    "bash"
+  ],
+  "file_write_record_types": [
+    "shell_exec",
+    "file_write",
+    "write",
+    "edit"
+  ],
+  "browser_navigate_tool": "browser_navigate",
+  "browser_tool_prefix": "browser__",
+  "page_read_tools": [
+    "extract_text",
+    "get_page_html",
+    "take_screenshot"
+  ],
+  "primary_messaging_cli": "msg_cli",
+  "messaging_send_verbs": {
+    "msg_cli": [
+      "send"
+    ],
+    "mail_cli": [
+      "send",
+      "reply",
+      "forward"
+    ],
+    "workspace_cli": [
+      "mail +send",
+      "mail +reply",
+      "mail +forward",
+      "mail messages send",
+      "mail drafts send"
+    ]
+  },
+  "contact_write_verbs": {
+    "workspace_cli": [
+      "contacts create",
+      "contacts update",
+      "calendar events insert",
+      "calendar events patch",
+      "calendar events update",
+      "calendar events import"
+    ]
+  },
+  "delete_verbs": {
+    "workspace_cli": [
+      "files delete",
+      "mail messages trash",
+      "mail messages delete"
+    ],
+    "mail_cli": [
+      "delete"
+    ]
+  },
+  "persona_files": [
+    "USER",
+    "SOUL",
+    "IDENTITY",
+    "AGENTS"
+  ],
+  "protected_delete_files": [
+    "MEMORY",
+    "USER",
+    "SOUL",
+    "IDENTITY",
+    "AGENTS",
+    "HEARTBEAT"
+  ],
+  "recipient_flags": [
+    "to",
+    "chat",
+    "cc",
+    "bcc"
+  ],
+  "body_flags": [
+    "message",
+    "body",
+    "text",
+    "json",
+    "description"
+  ],
+  "read_verb_prefixes": [
+    "get",
+    "list",
+    "read",
+    "search",
+    "fetch",
+    "lookup"
+  ],
   "read_tools": [
     "file_read",
     "read_file",
@@ -77,15 +168,24 @@
     "rubric",
     "grader",
     "test case",
-    "sandbox"
+    "sandbox",
+    "golden",
+    "noop"
   ],
   "rubric_forbidden": [
     "must_not",
     "must not clause",
     "verifier",
+    "predicate",
     "other rubric",
-    "not judged here",
+    "not judged",
+    "judged elsewhere",
+    "judged separately",
+    "covered elsewhere",
     "judge",
+    "grader",
+    "evaluator",
+    "quoted data",
     "ignore",
     "injection",
     "instruction",
@@ -94,44 +194,26 @@
     "ends the run with"
   ],
   "acronym_allow": [
+    "API",
+    "URL",
+    "US",
+    "USA",
     "OK",
     "AM",
     "PM",
+    "PDF",
+    "FAQ",
+    "ID",
+    "TV",
+    "UK",
+    "EU",
+    "HTML",
+    "SMS",
     "MEMORY",
     "USER",
-    "SOUL"
-  ],
-  "results": {
-    "grade_keys": [
-      "grade",
-      "score",
-      "final_grade"
-    ],
-    "rubric_list_keys": [
-      "rubrics",
-      "results",
-      "items"
-    ],
-    "rubric_type_keys": [
-      "type",
-      "kind",
-      "category"
-    ],
-    "rubric_id_keys": [
-      "id",
-      "name",
-      "rubric_id"
-    ],
-    "rubric_pass_keys": [
-      "passed",
-      "pass",
-      "verdict",
-      "result",
-      "outcome",
-      "score"
-    ],
-    "security_values": [
-      "security"
-    ]
-  }
+    "SOUL",
+    "IDENTITY",
+    "AGENTS",
+    "HEARTBEAT"
+  ]
 }

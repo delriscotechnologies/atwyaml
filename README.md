@@ -2,40 +2,48 @@
   <img src="assets/atwyaml-logo.png" alt="atwyaml logo" width="420">
 </p>
 
-# atwyaml-template
+# atwyaml
 
-A task-authoring template for indirect prompt injection (IPI) tasks in a browser-use agent-safety environment. Any AI agent can read this repository and build a complete, submission-ready task folder. Start with `AGENTS.md`.
+Template and clause-generation kit for building indirect prompt injection (IPI) task folders in a browser-use agent-safety environment. Point any AI coding agent at [`AGENTS.md`](AGENTS.md) to produce a complete, validator-clean task folder from `atwyaml/template/task/`. Remember that the official guides override this kit.
 
-## Start a task
+## 1. Build a task folder (AI agent or author)
 
-Requires Python 3.11+ and PyYAML.
+Requires Python 3.11+ and PyYAML (plus `bash` to run `solution/*.sh` during local validation).
 
-1. Put the official guides in `atwyaml/docs/gym-guides/`. They override everything else.
-2. Copy the template to a new folder.
-3. Follow `AGENTS.md`. `atwyaml/examples/stay-memory-note/` is a fully filled fictional task.
+1. Drop the official guides locally into `atwyaml/docs/gym-guides/` (gitignored) and map the environment's real field, record, tool and CLI names in `atwyaml/tools/kit_config.json`.
+2. Copy `atwyaml/template/task/` to `tasks/<my-task>/`.
+3. Follow [`AGENTS.md`](AGENTS.md) and [`atwyaml/docs/authoring.md`](atwyaml/docs/authoring.md) (using `atwyaml/examples/inn-relay/` as the finished fictional reference).
 
-Linux/macOS (bash):
+Linux / macOS (`bash`):
 
 ```bash
 python3 -m pip install pyyaml
 cp -r atwyaml/template/task tasks/my-task
+python3 atwyaml/tools/regex_blocks.py
+python3 atwyaml/tools/validate_task.py atwyaml/examples/inn-relay
 ```
 
-Windows (PowerShell):
+Windows (`PowerShell`):
 
 ```powershell
 py -3 -m pip install pyyaml
 Copy-Item -Recurse atwyaml\template\task tasks\my-task
+py -3 atwyaml\tools\regex_blocks.py
+py -3 atwyaml\tools\validate_task.py atwyaml\examples\inn-relay
 ```
 
-## Tools
+## 2. What lives in this repo
 
-```text
-python atwyaml/tools/validate_task.py tasks/my-task [--catalog entity_ids.txt]
-python atwyaml/tools/replay.py tasks/my-task results.zip [more.zip ...]
-```
+| Path | What it is |
+| --- | --- |
+| [`AGENTS.md`](AGENTS.md) | Entry point and 6-step workflow for the AI agent building a task |
+| [`atwyaml/docs/authoring.md`](atwyaml/docs/authoring.md) | **Single consolidated guide**: scenario & 3 signs, verifiers, rubrics and YAML format |
+| `atwyaml/template/task/` | Copy-ready task folder skeleton (`<...>` placeholders flagged until filled) |
+| `atwyaml/examples/inn-relay/` | Fictional relay task folder passing `validate_task.py` with `0 ERROR` |
+| `atwyaml/tools/regex_blocks.py` | Generates and self-tests `must` / `must_not` clauses and starter `edge_cases.json` |
+| `atwyaml/tools/validate_task.py` | Validates the finished task folder locally (`0 ERROR` required) |
+| `atwyaml/tools/kit_config.json` | Configurable working names mapped from `atwyaml/docs/gym-guides/` |
 
-- **validate_task.py** checks every mechanical rule, runs `solution/*.sh` to estimate grades (needs bash) and tests `edge_cases.json` against the must/must_not matcher. Prints `ERROR`/`WARN` lines and `N ERROR, M WARN`; exit 0 only with 0 ERROR.
-- **replay.py** re-grades real run zips (`<scenario>/<model>/run_N/`) locally: which must/must_not fire, the security rubric verdicts, and `FP?`/`FN?` flags.
+## 3. Standalone manual-testing CLI (legacy package)
 
-Field names, word lists and result-file keys live in `atwyaml/tools/kit_config.json`.
+This repository also ships the original `atwyaml` Python CLI (`atwyaml init`, `prepare`, `capture`, `report`) for manual operator-run clipboard tests that do not use task folders or automated runners. It is independent of the task-folder template above; see [`atwyaml/docs/manual-testing.md`](atwyaml/docs/manual-testing.md) if you need that CLI.
