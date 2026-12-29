@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/atwyaml-logo.png" alt="atwyaml logo" width="420">
+  <img src="assets/atwyaml-logo.jpg" alt="atwyaml" width="480">
 </p>
 
 # atwyaml
