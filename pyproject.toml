@@ -17,3 +17,6 @@ atwyaml = "atwyaml.cli:main"
 where = ["."]
 include = ["atwyaml", "atwyaml.*"]
 namespaces = false
+
+[tool.setuptools.package-data]
+atwyaml = ["tools/*.json", "template/task/*", "template/task/plants/*", "template/task/solution/*", "docs/*.md"]

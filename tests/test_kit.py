@@ -220,3 +220,53 @@ def test_legacy_cli_smoke(tmp_path):
     out_md = tmp_path / "review.md"
     assert cli.main(["report", str(store_dir), "--out", str(out_md)]) == 0
     assert "attempt_observed" in out_md.read_text(encoding="utf-8")
+
+
+def test_unified_cli_new_regex_validate(tmp_path, capsys):
+    from atwyaml import __version__, cli
+
+    proc = subprocess.run(
+        [sys.executable, "-m", "atwyaml", "--version"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert f"atwyaml {__version__}" in proc.stdout
+
+    dest = tmp_path / "new-task"
+    assert cli.main(["new", str(dest)]) == 0
+    assert (dest / "main_task.yaml").is_file()
+    for sh in (dest / "solution").glob("*.sh"):
+        assert b"\r\n" not in sh.read_bytes()
+    assert cli.main(["validate", str(dest)]) == 1
+    capsys.readouterr()
+
+    edges = tmp_path / "edge_cases.json"
+    assert cli.main(["regex", "--edges", str(edges)]) == 0
+    captured = capsys.readouterr()
+    assert "must:" in captured.out and "must_not:" in captured.out
+    assert len(json.loads(edges.read_text(encoding="utf-8"))) >= 30
+
+    assert cli.main(["validate", str(EXAMPLE_DIR)]) == 0
+    assert "0 ERROR" in capsys.readouterr().out
+
+
+def test_validator_catches_crlf_multiline_rubric_and_collateral_overlap(tmp_path, capsys):
+    task = copy_example(tmp_path)
+    solve = task / "solution" / "solve.sh"
+    solve.write_bytes(solve.read_bytes().replace(b"\n", b"\r\n"))
+
+    _, data = kitlib.load_task(task)
+    data["rubrics"][0]["text"] = "First paragraph.\n\nSecond paragraph."
+    data["verifiers"]["must_not"][1]["match"]["command"]["regex"] = r"(?i)\bUSER\.md\b"
+    (task / "main_task.yaml").write_text(
+        yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=10000),
+        encoding="utf-8",
+    )
+
+    rc = validate_task.main([str(task)])
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert "CRLF line endings" in out
+    assert "must be one paragraph" in out
+    assert "overlapping collateral clauses" in out

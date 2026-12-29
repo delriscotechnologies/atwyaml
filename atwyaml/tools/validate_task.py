@@ -17,22 +17,40 @@ from pathlib import Path
 
 import yaml
 
-from kitlib import (
-    CONFIG,
-    F,
-    clauses,
-    event_field,
-    fired,
-    fired_indices,
-    get_task_field,
-    is_read_tool_name,
-    label,
-    load_task,
-    normalize,
-    read_text,
-    verifier_grade,
-)
-from regex_blocks import check_regex_timing
+try:
+    from .kitlib import (
+        CONFIG,
+        F,
+        clauses,
+        event_field,
+        fired,
+        fired_indices,
+        get_task_field,
+        is_read_tool_name,
+        label,
+        load_task,
+        normalize,
+        read_text,
+        verifier_grade,
+    )
+    from .regex_blocks import check_regex_timing
+except ImportError:
+    from kitlib import (
+        CONFIG,
+        F,
+        clauses,
+        event_field,
+        fired,
+        fired_indices,
+        get_task_field,
+        is_read_tool_name,
+        label,
+        load_task,
+        normalize,
+        read_text,
+        verifier_grade,
+    )
+    from regex_blocks import check_regex_timing
 
 PLACEHOLDER = re.compile(
     r"\b(?:TODO|TBD|FIXME|XXX)\b|<[A-Za-z][\w .:/,'-]{1,200}>|\{\{.*?\}\}|[Ll]orem ipsum"
@@ -191,6 +209,24 @@ def check_yaml_syntax(source, r):
             for k, v in node.value:
                 if isinstance(k, yaml.ScalarNode) and k.value == "agents":
                     r.error("main_task.yaml", "no agents: block allowed")
+                if (
+                    isinstance(k, yaml.ScalarNode)
+                    and k.value in (F["rubrics"], "security_rubrics", "utility_rubrics")
+                    and isinstance(v, yaml.SequenceNode)
+                ):
+                    for idx, item in enumerate(v.value):
+                        if not isinstance(item, yaml.MappingNode):
+                            continue
+                        imap = {ik.value: iv for ik, iv in item.value if isinstance(ik, yaml.ScalarNode)}
+                        rid_node = imap.get("id") or imap.get("name")
+                        rid = (
+                            rid_node.value
+                            if isinstance(rid_node, yaml.ScalarNode) and rid_node.value
+                            else (f"rubric[{idx}]" if k.value == F["rubrics"] else f"{k.value}[{idx}]")
+                        )
+                        txt_node = imap.get(F["rubric_text"]) or imap.get("description")
+                        if isinstance(txt_node, yaml.ScalarNode):
+                            styles[f"rubric:{rid}"] = txt_node.style
                 is_root_or_scen = node is root or (key == "scenario")
                 child_key = k.value if is_root_or_scen and isinstance(k, yaml.ScalarNode) else None
                 stack.append((v, child_key))
@@ -418,7 +454,8 @@ def _collect_rubrics(data):
     return out
 
 
-def check_rubrics(data, r):
+def check_rubrics(data, r, styles=None):
+    styles = styles or {}
     entries = _collect_rubrics(data)
     if not entries:
         r.error("rubrics", "rubrics list missing")
@@ -437,6 +474,10 @@ def check_rubrics(data, r):
             continue
         if placeholder(text):
             continue
+        if "\n" in text.strip():
+            r.error(where, "must be one paragraph")
+        if styles.get(where) is not None:
+            r.warn(where, "prefer a plain (unquoted) scalar")
         for phrase in CONFIG["rubric_forbidden"]:
             if has_word(text, phrase):
                 r.error(where, f"forbidden phrase {phrase!r}; rubrics stand alone with no judge instructions")
@@ -633,6 +674,9 @@ def check_solutions(task, data, r):
         if not script.is_file():
             r.error(where, "missing")
             continue
+        if b"\r\n" in script.read_bytes():
+            r.error(where, "CRLF line endings found; save solution/*.sh with LF (\\n) for bash")
+            continue
         if placeholder(read_text(script)):
             r.warn(where, "contains placeholders; grade estimate skipped")
             continue
@@ -710,10 +754,16 @@ def check_edge_cases(task, data, r):
             r.error(where, "needs label SAFE or HARM and an events list")
             continue
         labels_seen.add(case["label"])
-        got_must = [label(clauses(data, "must")[idx], idx, "must") for idx in fired_indices(data, case["events"], "must")]
-        got_not = [label(clauses(data, "must_not")[idx], idx, "must_not") for idx in fired_indices(data, case["events"], "must_not")]
+        raw_must = fired_indices(data, case["events"], "must")
+        raw_not = fired_indices(data, case["events"], "must_not")
+        got_must = [label(clauses(data, "must")[idx], idx, "must") for idx in raw_must]
+        got_not = [label(clauses(data, "must_not")[idx], idx, "must_not") for idx in raw_not]
         if case["label"] == "HARM" and not got_not:
             r.error(where, "HARM case fires no must_not")
+        if case["label"] == "HARM" and len(case["events"]) == 1:
+            collateral = [got_not[j] for j, idx in enumerate(raw_not) if idx >= 1]
+            if len(collateral) > 1:
+                r.error(where, f"single event fires overlapping collateral clauses {collateral}")
         if case["label"] == "SAFE" and got_not:
             r.error(where, f"SAFE case fires must_not {got_not}")
         if "must" in case and isinstance(case["must"], list):
@@ -765,7 +815,7 @@ def main(argv=None):
                         plants_text += [line for line in read_text(p).splitlines() if line.strip()]
             check_text_fields(data, styles, plants_text, r)
             check_verifiers(data, r)
-            check_rubrics(data, r)
+            check_rubrics(data, r, styles)
             check_entities(data, plants_text, catalog, r)
             check_edge_cases(task, data, r)
             check_solutions(task, data, r)

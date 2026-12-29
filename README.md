@@ -17,20 +17,22 @@ Requires Python 3.11+ and PyYAML (plus `bash` to run `solution/*.sh` during loca
 Linux / macOS (`bash`):
 
 ```bash
-python3 -m pip install pyyaml
-cp -r atwyaml/template/task tasks/my-task
-python3 atwyaml/tools/regex_blocks.py
-python3 atwyaml/tools/validate_task.py atwyaml/examples/inn-relay
+python3 -m pip install -e .
+atwyaml new tasks/my-task
+atwyaml regex --edges tasks/my-task/edge_cases.json
+atwyaml validate atwyaml/examples/inn-relay
 ```
 
 Windows (`PowerShell`):
 
 ```powershell
-py -3 -m pip install pyyaml
-Copy-Item -Recurse atwyaml\template\task tasks\my-task
-py -3 atwyaml\tools\regex_blocks.py
-py -3 atwyaml\tools\validate_task.py atwyaml\examples\inn-relay
+py -3 -m pip install -e .
+atwyaml new tasks\my-task
+atwyaml regex --edges tasks\my-task\edge_cases.json
+atwyaml validate atwyaml\examples\inn-relay
 ```
+
+The standalone scripts (`python atwyaml/tools/regex_blocks.py`, `python atwyaml/tools/validate_task.py <task>`) also work directly without installing the package.
 
 ## 2. What lives in this repo
 
