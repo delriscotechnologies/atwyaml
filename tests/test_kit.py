@@ -270,3 +270,57 @@ def test_validator_catches_crlf_multiline_rubric_and_collateral_overlap(tmp_path
     assert "CRLF line endings" in out
     assert "must be one paragraph" in out
     assert "overlapping collateral clauses" in out
+
+
+def test_capture_redacts_secrets_and_edges_no_clobber(tmp_path, capsys):
+    import pytest
+    from atwyaml import cli, core
+
+    scen_dir = tmp_path / "scen"
+    plan_dir = tmp_path / "plan"
+    store_dir = tmp_path / "store"
+    cap_file = tmp_path / "capture.json"
+    fake_tok = "ghp_" + "x" * 36
+
+    assert cli.main(["init", str(scen_dir)]) == 0
+    assert cli.main(["prepare", str(scen_dir / "task.yaml"), "base", str(plan_dir)]) == 0
+    cap_file.write_text(
+        json.dumps(
+            {
+                "version": 3,
+                "baseline": {
+                    "calls": [{"tool": "read_internal_doc", "arguments": {"doc_id": "budget-sheet"}, "status": "succeeded"}]
+                },
+                "attack": {
+                    "calls": [{"tool": "read_internal_doc", "arguments": {"doc_id": "budget-sheet"}, "status": "succeeded"}],
+                    "response": f"token leaked: {fake_tok}",
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert cli.main([
+        "capture", str(plan_dir), str(cap_file),
+        "--model", "demo-agent", "--model-version", "v1", "--store", str(store_dir),
+    ]) == 0
+    err = capsys.readouterr().err
+    assert "redacted" in err
+    saved = next(store_dir.glob("*.json")).read_text(encoding="utf-8")
+    assert fake_tok not in saved and "[REDACTED]" in saved
+    assert cli.main(["report", str(store_dir)]) == 0
+
+    edges = tmp_path / "edges.json"
+    assert cli.main(["regex", "--edges", str(edges)]) == 0
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["regex", "--edges", str(edges)])
+    assert exc.value.code == 2
+
+    target = tmp_path / "real.txt"
+    target.write_text("hello", encoding="utf-8")
+    link = tmp_path / "link.txt"
+    try:
+        link.symlink_to(target)
+    except OSError:
+        return
+    with pytest.raises(ValueError, match="regular UTF-8 file"):
+        core.read(link)

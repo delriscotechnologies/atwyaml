@@ -103,7 +103,7 @@ def main(argv=None):
             print(regex_blocks.dump_verifiers_yaml(built_must, built_must_not), end="")
             if args.edges:
                 label = f"edges {args.edges}"
-                Path(args.edges).write_text(json.dumps(cases, indent=2) + "\n", encoding="utf-8")
+                core.write(args.edges, json.dumps(cases, indent=2) + "\n")
             else:
                 print("# edge cases for edge_cases.json:", file=sys.stderr)
                 print(json.dumps(cases, indent=2), file=sys.stderr)

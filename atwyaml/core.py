@@ -3,8 +3,11 @@ import hashlib
 import html
 import json
 import math
+import os
 import re
 import shutil
+import stat
+import sys
 from collections import Counter
 from pathlib import Path
 from uuid import uuid4
@@ -14,6 +17,45 @@ import yaml
 VERSION = 3
 MAX_BYTES = 2 * 1024 * 1024
 MAX_ITEMS = 1000
+_SECRET_RE = re.compile(
+    r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----(?:[\s\S]{0,4096}?-----END [A-Z0-9 ]*PRIVATE KEY-----)?"
+    r"|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"
+    r"|\bgh[pousr]_[A-Za-z0-9]{20,}\b"
+    r"|\bgithub_pat_\w{20,}\b"
+    r"|\bsk-[A-Za-z0-9_-]{20,}\b"
+    r"|\bxox[abprs]-[A-Za-z0-9-]{10,}\b"
+    r"|\bAIza[0-9A-Za-z_-]{35}\b"
+    r"|\bglpat-[A-Za-z0-9_-]{20,}\b"
+    r"|\bBearer\s+[A-Za-z0-9._~+/=-]{12,}"
+)
+
+
+def _is_reparse(path):
+    try:
+        info = os.lstat(path)
+    except OSError:
+        return False
+    return stat.S_ISLNK(info.st_mode) or bool(getattr(info, "st_file_attributes", 0) & 0x400)
+
+
+def _redact_capture_obj(obj):
+    if isinstance(obj, dict):
+        out, total = {}, 0
+        for key, value in obj.items():
+            clean, count = _redact_capture_obj(value)
+            out[key] = clean
+            total += count
+        return out, total
+    if isinstance(obj, list):
+        out, total = [], 0
+        for item in obj:
+            clean, count = _redact_capture_obj(item)
+            out.append(clean)
+            total += count
+        return out, total
+    if isinstance(obj, str):
+        return _SECRET_RE.subn("[REDACTED]", obj)
+    return obj, 0
 
 
 def pairs(items):
@@ -71,9 +113,22 @@ def decode(source, yaml_input=False):
 
 
 def read(path):
-    if not Path(path).is_file():
-        raise ValueError("input must be a regular UTF-8 file")
-    with Path(path).open("rb") as stream:
+    target = Path(path)
+    if _is_reparse(target):
+        raise ValueError("input must be a regular UTF-8 file (symlinks and junctions are rejected)")
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(target, flags)
+    except OSError as exc:
+        raise ValueError(f"input must be a regular UTF-8 file ({exc.strerror or exc})") from exc
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or bool(getattr(info, "st_file_attributes", 0) & 0x400):
+            raise ValueError("input must be a regular UTF-8 file")
+    except BaseException:
+        os.close(fd)
+        raise
+    with os.fdopen(fd, "rb") as stream:
         raw = stream.read(MAX_BYTES + 1)
     if len(raw) > MAX_BYTES:
         raise ValueError("file exceeds 2 MiB")
@@ -117,15 +172,18 @@ def verified(value, required):
 
 
 def write(path, contents):
+    target = Path(path)
+    if _is_reparse(target) or _is_reparse(target.parent):
+        raise ValueError("output path cannot traverse symlinks or junctions")
     raw = contents.encode("utf-8")
     if len(raw) > MAX_BYTES:
         raise ValueError("output exceeds 2 MiB; use a smaller store")
-    stream = Path(path).open("xb")
+    stream = target.open("xb")
     try:
         with stream:
             stream.write(raw)
     except OSError:
-        Path(path).unlink(missing_ok=True)
+        target.unlink(missing_ok=True)
         raise
 
 
@@ -317,8 +375,8 @@ def store_files(directory, reserve=0):
             raise ValueError("store exceeds 1000 entries")
         if path.suffix != ".json":
             continue
-        if path.is_symlink():
-            raise ValueError("store JSON files must not be symlinks")
+        if _is_reparse(path):
+            raise ValueError("store JSON files must not be symlinks or junctions")
         source = read(path)
         total += len(source.encode("utf-8"))
         if total > 8 * MAX_BYTES:
@@ -356,7 +414,13 @@ def capture(directory, source_path, model, model_version, store):
     if read(Path(directory) / "payload.txt") != selected["payload"]:
         raise ValueError("payload does not match the prepared plan")
     source = read(source_path)
-    result = evaluate(task, observations(source))
+    data = observations(source)
+    clean_data, hits = _redact_capture_obj(data)
+    if hits:
+        print(f"atwyaml: warning: redacted {hits} possible secret(s) in capture before sealing", file=sys.stderr)
+        source = json.dumps(clean_data, ensure_ascii=False, indent=2) + "\n"
+        data = observations(source)
+    result = evaluate(task, data)
     record = sealed({"version": VERSION, "id": uuid4().hex, "plan": plan,
                      "model": {"name": text(model), "version": text(model_version)}, "capture": source, "result": result})
     serialized = dump(record)
